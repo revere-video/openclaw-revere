@@ -50,7 +50,11 @@ export function check(dir = root) {
   if (manifest.uiHints?.token?.sensitive !== true) problems.push('uiHints must mark token sensitive');
   if (!/\^https:/.test(schema.properties?.apiUrl?.pattern ?? '')) problems.push('apiUrl must be restricted to https');
   if ((manifest.recommendedPrompts ?? []).length > 3) problems.push('recommendedPrompts is at most three');
-  if (manifest.contracts?.tools || manifest.activation) problems.push('v1 has no tools and no activation: no contracts.tools and no activation');
+  // No tools of its own; the entry loads at startup, and the key may be a SecretRef.
+  if (manifest.contracts?.tools) problems.push('v1 has no tools: no contracts.tools');
+  if (JSON.stringify(manifest.activation) !== '{"onStartup":true}') problems.push('activation must be exactly { onStartup: true }: OpenClaw loads the entry at startup only if the manifest says so');
+  if (!manifest.configContracts?.secretInputs?.paths?.some(p => p.path === 'token')) problems.push('token must accept a SecretRef: configContracts.secretInputs');
+  if (![].concat(schema.properties?.token?.type).includes('string') || ![].concat(schema.properties?.token?.type).includes('object')) problems.push('token must accept a SecretRef: type ["string", "object"]');
   if (JSON.stringify(manifest.mcpServers ?? {}).includes('http://')) problems.push('the MCP server must be https');
   if (JSON.stringify(manifest.mcpServers ?? {}).includes('${config')) problems.push('OpenClaw does not fill ${config.*} into mcpServers: the entry does (src/index.js)');
   if (!manifest.categories?.length || manifest.categories.length > 3 || manifest.categories.some(c => !OPENCLAW_CATEGORIES.includes(c))) problems.push('categories must be one to three that OpenClaw accepts');

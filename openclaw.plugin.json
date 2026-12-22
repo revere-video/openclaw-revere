@@ -16,7 +16,9 @@
     "required": ["token"],
     "properties": {
       "token": {
-        "type": "string",
+        // A string, or a SecretRef object ({"source": "env", "provider": "default", "id": "REVERE_MCP_KEY"}), which
+        // OpenClaw checks against this schema before it resolves it (configContracts below).
+        "type": ["string", "object"],
         "minLength": 16,
         "pattern": "^\\S+$",
         "description": "A read-only Revere MCP key. Make one in Revere (Integrations, AI assistant). It is shown once."
@@ -36,11 +38,24 @@
     }
   },
 
+  // The key may be a SecretRef (an environment variable, a file, ...) instead of text in openclaw.json. OpenClaw takes a
+  // SecretRef only in the paths a plugin declares here; without this, `openclaw config set ... --ref-source env` is refused.
+  "configContracts": {
+    "secretInputs": {
+      "paths": [{ "path": "token", "expected": "string", "ownerKind": "capability" }]
+    }
+  },
+
   "uiHints": {
     "token": { "label": "Revere read-only key", "placeholder": "paste the key Revere showed you", "sensitive": true },
     "apiUrl": { "label": "Revere address", "advanced": true },
     "cameras": { "label": "Prefer these cameras (ids). Guides the model; the key is account-wide.", "advanced": true }
   },
+
+  // Load src/index.js when the Gateway starts: it registers the connection resolver for the "revere" server, and nothing
+  // else would load it (OpenClaw no longer loads a plugin at startup unless the manifest says so). Without it the server
+  // is started from the declaration below, with no key, and every call is refused.
+  "activation": { "onStartup": true },
 
   "skills": ["skills"],
 
