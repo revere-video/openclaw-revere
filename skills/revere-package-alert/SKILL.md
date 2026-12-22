@@ -8,6 +8,8 @@ version: 0.1.0
 
 Load the `revere` skill first. This needs the account's **AI descriptions** on: "package" is read from an event's description (for example "A courier leaves a box at the front door"), because the detector itself sees people, animals and vehicles, not parcels.
 
+**Tools:** This recipe is started by a schedule or a hook, so it uses the tools of the saved server `revere_automations`, not the plugin's. If no Revere tools are there, tell the user that server is missing, and stop.
+
 **Set up (once, with the user)**
 - Ask which camera faces the door or porch, and where to send the message (this chat is the default).
 - Create a scheduled automation that runs this skill every five minutes (once a minute only if the user says their plan allows the calls: see the `revere` skill's limits). Remember the `analytics_id` of the newest event you handled (a state note), so none repeats.

@@ -12,13 +12,13 @@
 //   REVERE_WEBHOOK_SECRET  required  the secret set on the Revere webhook
 //   OPENCLAW_HOOK_URL      required  https URL of your OpenClaw hook, e.g. https://claw.example.com/hooks/revere
 //   OPENCLAW_HOOK_TOKEN    required  your OpenClaw hooks token
-//   ALLOWED_EVENTS         optional  comma list; default "object.detected,health.camera_stale,health.camera_recovered"
+//   ALLOWED_EVENTS         optional  comma list; default "object.detected,health.camera_stale,health.camera_recovered,health.gateway_offline,health.gateway_recovered"
 //   FORWARD_SNAPSHOT       optional  "true" to pass the snapshot link on (it is a bearer link good for 10 minutes)
 //   SEEN                   optional  KV namespace, to drop a delivery Revere sends twice
 
 export const TOLERANCE_SECONDS = 300;
 export const MAX_BODY_BYTES = 256 * 1024;
-export const DEFAULT_EVENTS = ['object.detected', 'health.camera_stale', 'health.camera_recovered'];
+export const DEFAULT_EVENTS = ['object.detected', 'health.camera_stale', 'health.camera_recovered', 'health.gateway_offline', 'health.gateway_recovered'];
 const FORWARD_TIMEOUT_MS = 10_000;
 const SEEN_TTL_SECONDS = 24 * 60 * 60;
 

@@ -25,7 +25,7 @@ Errors the skills expect: `HISTORY_LIMIT` (older than the plan's history), `NOT_
 
 ## Revere's outbound webhooks (the relay only)
 
-Signed with `X-Belfry-Signature-V2` (base64 HMAC-SHA256 of `{X-Belfry-Timestamp}.{raw body}`), with `X-Belfry-Timestamp` and `X-Belfry-Event-Id`. Events the relay forwards by default: `object.detected`, `health.camera_stale`, `health.camera_recovered`. The signing is pinned by the example request Revere prints in its webhook documentation; `relay/test/relay.test.mjs` verifies that exact request.
+Signed with `X-Belfry-Signature-V2` (base64 HMAC-SHA256 of `{X-Belfry-Timestamp}.{raw body}`), with `X-Belfry-Timestamp` and `X-Belfry-Event-Id`. Events the relay forwards by default: `object.detected`, `health.camera_stale`, `health.camera_recovered`, `health.gateway_offline`, `health.gateway_recovered`. The signing is pinned by the example request Revere prints in its webhook documentation; `relay/test/relay.test.mjs` verifies that exact request.
 
 ## What it does not call
 
