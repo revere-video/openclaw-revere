@@ -8,6 +8,8 @@ version: 0.1.0
 
 Load the `revere` skill first.
 
+**Tools:** This recipe is started by a schedule or a hook, so it uses the tools of the saved server `revere_automations`, not the plugin's. If no Revere tools are there, tell the user that server is missing, and stop.
+
 **Set up (once):** a scheduled automation each morning (default 8 am local) to the user's chat.
 
 **Each run**

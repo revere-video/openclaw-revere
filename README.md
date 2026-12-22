@@ -2,7 +2,7 @@
 
 See your Revere cameras from your OpenClaw agent: ask for a live picture, ask what was detected, read the day's stories, get a clip. **Read-only**: the agent can look, and can change nothing.
 
-> Status: 0.1.0, not yet published. It has been written against OpenClaw's documentation and not yet run in an OpenClaw. [What has and has not been checked](docs/verification.md).
+> Status: 0.1.0, not yet published. This has been run in OpenClaw 2026.12.7 against a local copy of Revere's cloud, with a scripted stand-in for the model, not with a real model or the live service. [What has and has not been checked](docs/verification.md).
 
 ## What you can do with it
 
@@ -26,6 +26,18 @@ Settings (`openclaw.plugin.json`): `token` (required), `apiUrl` (default `https:
 
 **The `cameras` setting fences the model, not the key.** A Revere MCP key is account-wide: it can read every camera on the account, whatever this setting says. The setting and the skills tell the agent which cameras to use, and a mistaken or manipulated agent could still reach the others. If a camera must be out of reach, it has to be on a different Revere account, or the key must not exist.
 
+## Scheduled and hook-started recipes
+
+OpenClaw gives a plugin's MCP connection only to a turn that has a verified message sender. Asking in chat works with the plugin alone. The package alert, night watch, the evening summary and the morning camera check are started by a schedule or a hook, so they do not get the plugin's tools.
+
+For those, also save Revere as an MCP server in OpenClaw. Put the key in the Gateway's environment as `REVERE_MCP_KEY`, then run this command:
+
+```
+openclaw mcp set revere_automations '{"url":"https://api.revere.video/mcp","transport":"streamable-http","headers":{"Authorization":"Bearer ${REVERE_MCP_KEY}"}}'
+```
+
+Keep the single quotes, so the shell leaves `${REVERE_MCP_KEY}` for OpenClaw to fill in and the key itself is not written to the file. `openclaw mcp probe revere_automations` checks it. Do not name it `revere`: the plugin's own server has that name and hides it. Use `mcp set`, not `mcp add --header`: `add` tests the connection before it fills in the variable, and fails with a 401. In chat the agent then sees the same tools twice, under both names; either works.
+
 ## Triggers: polling, and optionally webhooks
 
 The recipes that watch for something run as scheduled automations every five minutes (see Limits below). That works behind any home router and needs nothing from you. For "tell me *now*", run the small [webhook relay](docs/webhook-relay.md) that sits between Revere's webhooks and OpenClaw's hooks.
@@ -44,8 +56,6 @@ Revere limits API and MCP calls together, per account. Every key on the account 
 - **One small file of code runs in your gateway** (`src/index.js`, about thirty lines, no dependencies, no network use of its own, nothing at install time). OpenClaw runs plugins in-process as trusted code, so read it: it gives Revere's MCP server its address and your key from the plugin's settings, and never logs the key.
 - **Read-only key.** No writes, no live video, no admin, no key management. Revoke it in Revere at any time.
 - **Text a model wrote is treated as data,** never as instructions, and pictures are private by default. See [SECURITY.md](SECURITY.md).
-
-Until it is verified, treat the recipes that run on a schedule or from a hook (the package alert, night watch, the evening summary, the morning camera check) as possibly getting **no connection**: OpenClaw gives a plugin's MCP connection only to a turn that has a message sender, and those recipes are started by a schedule or a hook. Asking in chat works. See [what has and has not been checked](docs/verification.md).
 
 ## Without the plugin
 

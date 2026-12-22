@@ -8,6 +8,8 @@ version: 0.1.0
 
 Load the `revere` skill first.
 
+**Tools:** This recipe is started by a schedule or a hook, so it uses the tools of the saved server `revere_automations`, not the plugin's. If no Revere tools are there, tell the user that server is missing, and stop.
+
 **Set up (once, with the user)**
 - Which cameras (the back and side ones, usually), and the hours (default 11 pm to 6 am, the user's local time).
 - Where to send the alerts (this chat by default).

@@ -115,6 +115,22 @@ test('events outside the allow list, and the test payload, are answered 200 and 
   assert.equal(r.calls.length, 0);
 });
 
+test('the gateway events are forwarded by default, with no camera', async () => {
+  for (const name of ['health.gateway_offline', 'health.gateway_recovered']) {
+    const { body, calls } = await run(request({
+      id: 'ev-gw',
+      event: name,
+      timestamp: '2026-10-09T17:48:53.823Z',
+      data: { gateway_id: 'gw-1', device_id: null, title: 't', message: 'm' }
+    }));
+    assert.equal(body.forwarded, true);
+    const sent = JSON.parse(calls[0].init.body);
+    assert.equal(sent.event, name);
+    assert.equal(sent.camera, null);
+    assert.equal(sent.message, 'm');
+  }
+});
+
 test('a delivery Revere sends twice is forwarded once when a SEEN namespace is bound', async () => {
   const store = new Map();
   const SEEN = { get: async k => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } };
