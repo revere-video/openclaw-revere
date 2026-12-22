@@ -17,7 +17,9 @@ Revere is a camera system. This plugin gives you its read-only tools over MCP. Y
 | `list_detections` | List what a camera detected in a time range (people, animals, vehicles), with the vision caption and description when the account has AI on. Needs `device_id`, `time_range_start`, `time_range_end`. |
 | `get_event_image` | Get the stored picture of an event, by its `analytics_id` from `list_detections`. Works when the gateway is offline. |
 | `find_camera_memories` | Search the account's events in plain words ("when did the cat last go out?"). |
-| `chart_camera_metric` | A metric chart for a camera over time. |
+| `chart_camera_metric` | Count detections, motion events or recorded segments over time or per camera. Needs `metric` (`detection_count`, `motion_event_count` or `contents_segment_count`), `group_by` (`hour`, `day` or `device`), `time_range_start` and `time_range_end`. |
+| `list_events` | See what happened across all cameras, newest first, in one call. |
+| `list_health_alerts` | See what is wrong with gateways and cameras now (`open_only: true`) or in the last days. |
 | `list_stories` | *Optional, newer.* Stories: events grouped into what happened (a delivery, a visit). Give `story_id` for one story with its events. |
 | `list_clips` | *Optional, newer.* Video clips people made, with a link that works 10 minutes. |
 
@@ -36,7 +38,7 @@ Revere is a camera system. This plugin gives you its read-only tools over MCP. Y
    - **A refused call is a limit, not a fault.** It comes back as HTTP 429 with a `Retry-After` header (seconds) and an error whose `data` has `code: "USAGE_LIMIT_REACHED"`, `limit` (`feat_api_calls_per_minute` or `feat_api_calls_per_day`) and `resets_at`.
    - **Back off.** Stop calling. Wait `Retry-After` seconds (or until `resets_at`) before the next call of any kind. Never retry in a loop, and do not retry with a different tool: the limit is the account's.
    - **Say so once.** Tell the user in one line what was refused and when it resets. For the daily limit, say the watch is paused until then and suggest the webhook relay (`docs/webhook-relay.md` in the plugin's repository), which uses no calls to watch.
-6. **Say what the account can't do.** An account sees only as far back as its plan allows: an older time returns `HISTORY_LIMIT` with a message. Relay that message as it is and do not guess the limit. With AI off there are no captions, descriptions, titles or summaries: say so, and describe from the detection classes alone. A gateway that is offline cannot give a live picture; say which one and since when (`gateway_last_seen`).
+6. **Say what the account can't do.** An account sees only as far back as its plan allows. For an older time, `list_detections` and `list_stories` return an empty list with a `history_limit` sentence, and `get_event_image` returns a `HISTORY_LIMIT` error with a message: relay that text as it is, do not guess the limit, and do not say that nothing happened. With AI off there are no captions, descriptions, titles or summaries: say so, and describe from the detection classes alone. A gateway that is offline cannot give a live picture; say which one and since when (`gateway_last_seen`).
 7. **Times.** Tool times are UTC. Say them in the user's local time.
 
 ## Recipes
