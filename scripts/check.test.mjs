@@ -41,5 +41,9 @@ test('it stops what v1 must not be: an entry that does more than it should, a pl
   assert.ok(mutate('skills/revere/SKILL.md', t => t + '\nrvpat_' + 'a'.repeat(43)).some(p => /credential/.test(p)));
   assert.ok(mutate('skills/revere-night-watch/SKILL.md', t => t.replace('Load the `revere` skill first', 'Go')).some(p => /load the base skill/.test(p)));
   assert.ok(mutate('package.json', t => t.replace('"license": "MIT"', '"license": "MIT", "dependencies": { "x": "1" }')).some(p => /no dependencies/.test(p)));
+  assert.ok(mutate('openclaw.plugin.json', t => t.replace('"activation": { "onStartup": true },', '')).some(p => /activation/.test(p)));
+  assert.ok(mutate('openclaw.plugin.json', t => t.replace('"onStartup": true', '"onStartup": false')).some(p => /activation/.test(p)));
+  assert.ok(mutate('openclaw.plugin.json', t => t.replace('"onStartup": true', '"onStartup": true, "onCommands": ["x"]')).some(p => /activation/.test(p)));
+  assert.ok(mutate('openclaw.plugin.json', t => t.replace('"path": "token"', '"path": "apiUrl"')).some(p => /SecretRef/.test(p)));
+  assert.ok(mutate('openclaw.plugin.json', t => t.replace('"type": ["string", "object"]', '"type": "string"')).some(p => /SecretRef/.test(p)));
 });
-
